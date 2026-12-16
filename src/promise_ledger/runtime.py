@@ -14,6 +14,18 @@ from promise_ledger.presets import TURN_TIMEOUT_S, write_preset_config
 
 ALLOWED_READ_ONLY_TOOLS = frozenset({"open_commitments", "note_text"})
 ALLOWED_APPROVAL_TOOLS = frozenset({"write_nudge"})
+_RETRYABLE_ERROR_CODES = frozenset(
+    {"RATE_LIMITED", "PROVIDER_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"}
+)
+
+
+def is_retryable_provider_error(exc: Exception) -> bool:
+    """Return True iff exc carries a transient rate-limit or unavailability code/status."""
+    code = str(getattr(exc, "code", "") or "").upper()
+    if code in _RETRYABLE_ERROR_CODES:
+        return True
+    status_code = getattr(exc, "status_code", None)
+    return status_code in {429, 503}
 
 
 def make_session_id(ledger_name: str, purpose: str, salt: str) -> str:

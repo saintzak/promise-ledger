@@ -20,6 +20,7 @@ from promise_ledger.models import (
 from promise_ledger.runtime import (
     RuntimeBundle,
     guarded_approval_callback,
+    is_retryable_provider_error,
     make_session_id,
 )
 
@@ -30,17 +31,6 @@ no extra keys, no surrounding prose):
 {"due": "YYYY-MM-DD"}
 
 Use {"due": null} only if no due date is present in memory context."""
-
-
-def _is_retryable_error(exc: Exception) -> bool:
-    code = str(getattr(exc, "code", "") or "").upper()
-    if code in {"RATE_LIMITED", "PROVIDER_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"}:
-        return True
-    status_code = getattr(exc, "status_code", None)
-    if status_code in {429, 503}:
-        return True
-    text = str(exc).lower()
-    return "429" in text or "503" in text or "unavailable" in text or "rate limit" in text
 
 
 def classify_attribution(
@@ -86,6 +76,7 @@ def evaluate_attribution(
     *,
     ledger_name: str = "default",
     agent_id: str = "ledger",
+    inject_fault: str | None = None,
 ) -> list[AttributionRow]:
     """Run isolated layer-1/2/3 attribution across open commitments.
 
@@ -112,7 +103,12 @@ def evaluate_attribution(
                 f"{cid}:{run_salt}:a{attempt}",
             )
             row_scope = f"session:{session_id}"
-            mirror.sync_from_events(ledger_name, cid_events, scope_override=row_scope)
+            mirror.sync_from_events(
+                ledger_name,
+                cid_events,
+                scope_override=row_scope,
+                skip_supersede=(inject_fault == "skip-supersede"),
+            )
             store_dues_map = mirror.active_dues_by_commitment(
                 ledger_name,
                 scope_override=row_scope,
@@ -147,7 +143,7 @@ def evaluate_attribution(
                 res = None
                 break
             except ProviderError as exc:
-                if _is_retryable_error(exc) and attempt < 3:
+                if is_retryable_provider_error(exc) and attempt < 3:
                     time.sleep(3.0 * attempt)
                     continue
                 raise

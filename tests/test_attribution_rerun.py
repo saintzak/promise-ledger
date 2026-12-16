@@ -84,3 +84,52 @@ def test_attribution_rerun_is_idempotent_and_consistent(spaced_tmp_dir: Path) ->
     assert [r.model_dump(mode="json") for r in rows1] == [
         r.model_dump(mode="json") for r in rows2
     ]
+
+
+def test_attribution_inject_skip_supersede_flags_store_divergent(
+    spaced_tmp_dir: Path,
+) -> None:
+    corpus = Path(__file__).resolve().parents[1] / "examples" / "corpus"
+    notes = load_notes_from_dir(corpus)
+    changesets = corpus_changesets()
+
+    with LedgerStore(spaced_tmp_dir / "ledger.db") as store:
+        for note in notes:
+            plan = reconcile_changeset(note, changesets[note.note_id], store.fold())
+            store.apply_plan(
+                note=note,
+                plan=plan,
+                run_id=f"r-{note.note_id}",
+                provider="offline",
+                model="recorded",
+                approved_at=f"{note.meeting_date.isoformat()}T00:00:00Z",
+            )
+        events = store.list_events()
+        commitments = store.fold()
+
+    def responder(payload: dict[str, Any]) -> dict[str, Any]:
+        return text_completion(json.dumps({"due": "2026-12-18"}))
+
+    with FakeOpenAIServer(responder=responder) as srv:
+        with open_runtime(
+            "offline-fake",
+            data_dir=spaced_tmp_dir / "proj-fault",
+            memory_enabled=True,
+            base_url_override=srv.base_url,
+            api_key_override="fake-key",
+        ) as bundle:
+            rows = evaluate_attribution(
+                bundle,
+                commitments,
+                events,
+                ledger_name="fault-demo",
+                inject_fault="skip-supersede",
+            )
+
+    by_cid = {r.commitment_id: r for r in rows}
+    assert by_cid["c-01"].verdict == "store_divergent"
+    assert len(by_cid["c-01"].store_active_dues) == 3
+    assert by_cid["c-05"].verdict == "store_divergent"
+    assert len(by_cid["c-05"].store_active_dues) == 2
+    assert by_cid["c-02"].verdict != "store_divergent"
+    assert by_cid["c-03"].verdict != "store_divergent"

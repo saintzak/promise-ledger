@@ -12,6 +12,7 @@ from promise_ledger.models import Changeset, Note
 from promise_ledger.runtime import (
     RuntimeBundle,
     guarded_approval_callback,
+    is_retryable_provider_error,
     make_session_id,
 )
 from promise_ledger.tools import ToolContext, build_read_tools
@@ -56,17 +57,6 @@ class ExtractionResult:
     status: str
     error: str | None = None
     metadata: dict[str, Any] | None = None
-
-
-def _is_retryable_provider_error(exc: Exception) -> bool:
-    code = str(getattr(exc, "code", "") or "").upper()
-    if code in {"RATE_LIMITED", "PROVIDER_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"}:
-        return True
-    status_code = getattr(exc, "status_code", None)
-    if status_code in {429, 503}:
-        return True
-    text = str(exc).lower()
-    return "429" in text or "503" in text or "unavailable" in text or "rate limit" in text
 
 
 def extract_note(
@@ -150,7 +140,7 @@ def extract_note(
             )
         except ProviderError as exc:
             last_err = f"ProviderError: {exc}"
-            if _is_retryable_provider_error(exc) and attempt < _MAX_PROVIDER_ATTEMPTS:
+            if is_retryable_provider_error(exc) and attempt < _MAX_PROVIDER_ATTEMPTS:
                 time.sleep(min(15.0, 3.0 * attempt))
                 continue
             return ExtractionResult(

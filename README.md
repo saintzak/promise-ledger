@@ -13,7 +13,7 @@ Multi-week release syncs fail quietly when one person moves a deadline in week 3
 
 Promise Ledger enforces a single architectural rule: **the SQLite event ledger is the source of truth; OpenMinion memory is a rebuildable projection.**
 
-## 60-Second Quickstart (Offline, No API Key Required)
+## Offline Quickstart (No API Key Required)
 
 ```bash
 python -m venv .venv
@@ -49,15 +49,16 @@ python -m promise_ledger nudge c-01 --as-of 2026-12-16 --preset gemini
 python -m promise_ledger ask "Which due date is authoritative for c-01?" --preset gemini
 ```
 
-Supported presets: `gemini` (defaults to `gemini-3.5-flash-lite`; `gemini-2.5-flash` returned HTTP 404 for new AI Studio keys on `2026-12-16`), `groq`, `cerebras`, `openrouter`, `cortensor-portal` (`https://api.cortensor.app/v1`), and `cortensor-router` (`CORTENSOR_ROUTER_URL`).
+Supported presets: `gemini` (defaults to `gemini-3.5-flash-lite`; `gemini-2.5-flash` returned HTTP 404 for new AI Studio keys on `2026-12-16`), `groq`, `cerebras`, `openrouter`, `cortensor-portal` (`https://api.cortensor.app/v1`), and `cortensor-router` (`CORTENSOR_ROUTER_URL`; untested against a live Router endpoint, verified offline against `FakeCortensorRouter`).
 
 ### Live Run Evidence
 
 A complete verified end-to-end live run against `gemini` (`gemini-3.5-flash-lite`) is recorded under [`examples/runs/gemini/`](examples/runs/gemini/run.md):
 - **Ingest (`4/4` first-pass):** `accept=4/3/2/2`, `reject=0`, `needs_human=0` (`calls=2` per note, `~3.0-3.5s` per note).
 - **Board (`--as-of 2026-12-16`):** surfaced all four expected flags (`[CONFLICT] c-01`, `[OVERDUE] c-03`, `[MOVED] c-05`, `[SILENT] c-02`) backed by verbatim quotes ([`board.md`](examples/runs/gemini/board.md)).
+- **Known limitation (live extraction precision miss):** live extraction also created `c-06` (`due=none`) from the `2026-W50` re-link remark, yielding `5` live open rows vs `4` in the offline golden fixture.
 - **Handover:** caught upstream SQLite `IntegrityError: FOREIGN KEY constraint failed` (`9` exported records) and rebuilt `6` active records cleanly from the SQLite ledger ([`handover.json`](examples/runs/gemini/handover.json)).
-- **Attribution:** `5/5` commitments scored `consistent` with `Context Records = 1` and `Truncated = false` ([`attribution.md`](examples/runs/gemini/attribution.md)).
+- **Attribution:** `5/5` commitments scored `consistent` with `Context Records = 1` and `Truncated = false` ([`attribution.md`](examples/runs/gemini/attribution.md)); `attribute --inject skip-supersede` demonstrates live `store_divergent` fault isolation.
 - **Nudge & Ask:** deny left `0` files in `outbox/`; `--allow` wrote [`nudge_c-01.md`](examples/runs/gemini/nudge_c-01.md); streaming `ask` returned `[status]` events and cited `2026-12-18` vs restated `2026-12-11`.
 
 ## How It Uses OpenMinion 0.1

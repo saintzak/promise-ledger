@@ -87,6 +87,7 @@ class MemoryMirror:
         events: list[LedgerEvent],
         *,
         scope_override: str | None = None,
+        skip_supersede: bool = False,
     ) -> dict[str, str]:
         """Mirror ordered ledger events into MemoryService using supersede_by_contradiction."""
         scope = scope_override or commitment_scope(ledger_name)
@@ -104,7 +105,7 @@ class MemoryMirror:
                 content=_format_record_content(ev),
             )
             prev_id = latest_record_by_cid.get(ev.commitment_id)
-            if ev.op == "move" and prev_id is not None:
+            if not skip_supersede and ev.op == "move" and prev_id is not None:
                 self._service.supersede_by_contradiction(
                     prev_id,
                     rec_id,

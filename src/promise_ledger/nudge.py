@@ -13,6 +13,7 @@ from promise_ledger.models import BoardItem
 from promise_ledger.runtime import (
     RuntimeBundle,
     guarded_approval_callback,
+    is_retryable_provider_error,
     make_session_id,
 )
 from promise_ledger.tools import ToolContext, build_nudge_tool, build_read_tools
@@ -20,17 +21,6 @@ from promise_ledger.tools import ToolContext, build_nudge_tool, build_read_tools
 _NUDGE_INSTRUCTIONS = """You draft a concise, neutral follow-up nudge for a flagged commitment.
 Call write_nudge(commitment_id, text) using the commitment_id and a 2-4 line message
 citing the exact evidence. Do not invent facts or call any other mutating tool."""
-
-
-def _is_retryable_error(exc: Exception) -> bool:
-    code = str(getattr(exc, "code", "") or "").upper()
-    if code in {"RATE_LIMITED", "PROVIDER_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"}:
-        return True
-    status_code = getattr(exc, "status_code", None)
-    if status_code in {429, 503}:
-        return True
-    text = str(exc).lower()
-    return "429" in text or "503" in text or "unavailable" in text or "rate limit" in text
 
 
 @dataclass
@@ -136,7 +126,7 @@ def draft_nudge(
                     "(post-tool summary interrupted by provider rate limit)"
                 )
                 break
-            if _is_retryable_error(exc) and attempt < 4:
+            if is_retryable_provider_error(exc) and attempt < 4:
                 if bundle.preset != "offline-fake":
                     time.sleep(3.0 * attempt)
                 continue

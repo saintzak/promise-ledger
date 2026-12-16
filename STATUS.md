@@ -10,7 +10,7 @@
 - OpenMinion 0.1 integration (`presets`, `runtime`, `tools`, `extract`, `nudge`, `ask`, `memory_mirror`, `attribution`).
 - 4-week synthetic corpus exercising `CONFLICT`, `OVERDUE`, `MOVED`, and `SILENT` flags plus B-F2 `"not found"` text.
 - Verified end-to-end live run on `gemini` (`gemini-3.5-flash-lite`) saved under `examples/runs/gemini/`.
-- Offline test suite (`pytest -q`: `24 passed, 4 xfailed` encoding all 4 novel upstream bugs; `ruff check`: `0` errors).
+- Offline test suite (`pytest -q`: `25 passed, 4 xfailed` encoding all 4 novel upstream bugs; `ruff check`: `0` errors).
 - Five upstream findings (`4` novel bugs + `1` diagnostic note for `#1148`) verified on `openminion==0.1.27` and `dev` HEAD `9240d6d`, plus two hardened minimal fix patches passing `20/20` upstream focused tests.
 
 ## Pending Before Final Submission

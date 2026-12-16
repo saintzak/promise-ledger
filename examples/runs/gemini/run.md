@@ -30,7 +30,7 @@ See [`board.md`](./board.md) and [`board.json`](./board.json).
   2. `[OVERDUE] c-03` (`docs-lead`, due `2026-12-11`, `5d` past `2026-12-16`)
   3. `[MOVED] c-05` (`backend-lead`, moved `1x`: `2026-12-18 -> 2026-12-21`)
   4. `[SILENT] c-02` (`infra-lead`, due `2026-12-22`, last seen `2026-W48`)
-- **Delta vs recorded golden fixture:** live Gemini also extracted `c-06` (`due=none`) from the `2026-W50` note sentence `"The draft runbook was not found in the shared folder; docs-lead will re-link it after sync."` (`open_count=5` instead of `4`; unscheduled items with no due date remain unflagged on the board).
+- **Delta vs recorded golden fixture (known limitation — extraction precision miss):** live Gemini also extracted `c-06` (`due=none`) from the `2026-W50` note sentence `"The draft runbook was not found in the shared folder; docs-lead will re-link it after sync."` (`open_count=5` live vs `4` in the recorded golden fixture; `tests/test_attribution_rerun.py` tests the 4-item golden corpus). Although the quote is verbatim-grounded, treating a non-scheduled re-link remark as a tracked commitment is an extraction precision miss (unscheduled items remain unflagged on `board.md`).
 
 ## 3. Cross-Runtime Memory Handover (`handover`)
 

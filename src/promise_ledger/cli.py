@@ -293,6 +293,7 @@ def _run_attribute(args: argparse.Namespace) -> int:
                     commitments,
                     events,
                     ledger_name=args.ledger,
+                    inject_fault=args.inject,
                 )
     if args.json:
         sys.stdout.write(
@@ -377,6 +378,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_attr.add_argument("--model", default=None, help="Optional model override")
     p_attr.add_argument("--ledger", default="default", help="Ledger name")
     p_attr.add_argument("--data-dir", default=".pl-data", help="Isolated data root")
+    p_attr.add_argument(
+        "--inject",
+        choices=["skip-supersede"],
+        default=None,
+        help="Inject a controlled fault to demonstrate layer-2 attribution",
+    )
     p_attr.add_argument("--json", action="store_true", help="Output JSON")
     p_attr.set_defaults(func=_run_attribute)
 
