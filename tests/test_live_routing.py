@@ -39,7 +39,8 @@ def test_gemini_preset_reads_api_key_from_env_through_agent_overrides(
     port = int(httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
-        monkeypatch.setenv("GEMINI_API_KEY", "unit-test-gemini-token")
+        expected_val = "pl-env-token-001"
+        monkeypatch.setenv("GEMINI_API_KEY", expected_val)
         with open_runtime(
             "gemini",
             data_dir=spaced_tmp_dir / ".pl-data",
@@ -58,4 +59,4 @@ def test_gemini_preset_reads_api_key_from_env_through_agent_overrides(
         httpd.server_close()
 
     assert seen_auth
-    assert any(h == "Bearer unit-test-gemini-token" for h in seen_auth)
+    assert any(h == f"Bearer {expected_val}" for h in seen_auth)

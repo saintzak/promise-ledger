@@ -17,16 +17,34 @@ from promise_ledger.runtime import (
 from promise_ledger.tools import ToolContext, build_read_tools
 
 _EXTRACT_INSTRUCTIONS = """You extract structured commitment operations from a single meeting note.
-Return a Changeset matching the schema:
-- op: one of "new", "move", "done", "drop", "restate"
-- commitment_ref: existing commitment_id for move/done/drop/restate (call open_commitments first)
-- subject: concise commitment title (<= 120 chars)
-- owner_role: role handle only (e.g. release-lead, backend-lead), never a personal name
-- due: ISO date YYYY-MM-DD or null
-- source_quote: exact verbatim substring copied from the note text proving the op and date
-Never invent dates or quotes not present in the note."""
+Your FINAL reply MUST be raw JSON matching this exact object shape (no markdown fences,
+no extra wrapper keys like `changeset` or `task_update`, no surrounding prose):
 
-_MAX_RATE_LIMIT_ATTEMPTS = 3
+{
+  "note_id": "<note_id>",
+  "ops": [
+    {
+      "op": "new" | "move" | "done" | "drop" | "restate",
+      "commitment_ref": null or existing "c-XX" ID for move/done/drop/restate,
+      "subject": "<concise commitment title, <= 120 chars>",
+      "owner_role": "<role handle only, e.g. release-lead>",
+      "due": "YYYY-MM-DD" or null,
+      "source_quote": "<exact verbatim substring from NOTE TEXT>"
+    }
+  ]
+}
+
+Rules:
+- Use "move" when an existing commitment's due date is rescheduled; use the new due date.
+- Use "restate" when an existing commitment is confirmed or cited with a date
+  (even if the cited date contradicts the current due date).
+- Use "done" when a commitment is completed (due can be null).
+- Extract only concrete commitments with an explicit owner and deliverable
+  (skip incidental remarks without a deliverable, such as missing folder links).
+- When `due` is non-null, `source_quote` MUST contain the exact date string from NOTE TEXT.
+- Never invent dates or text not present verbatim in NOTE TEXT."""
+
+_MAX_PROVIDER_ATTEMPTS = 4
 
 
 @dataclass
@@ -40,12 +58,15 @@ class ExtractionResult:
     metadata: dict[str, Any] | None = None
 
 
-def _is_rate_limit_error(exc: Exception) -> bool:
+def _is_retryable_provider_error(exc: Exception) -> bool:
     code = str(getattr(exc, "code", "") or "").upper()
-    if code == "RATE_LIMITED":
+    if code in {"RATE_LIMITED", "PROVIDER_UNAVAILABLE", "SERVICE_UNAVAILABLE", "TIMEOUT"}:
         return True
     status_code = getattr(exc, "status_code", None)
-    return status_code == 429
+    if status_code in {429, 503}:
+        return True
+    text = str(exc).lower()
+    return "429" in text or "503" in text or "unavailable" in text or "rate limit" in text
 
 
 def extract_note(
@@ -57,14 +78,23 @@ def extract_note(
 ) -> ExtractionResult:
     """Run one isolated OpenMinion Agent turn to extract a Changeset for a note."""
     read_tools = build_read_tools(ctx)
+    open_items = [
+        f"- {cid} | {comp.subject} | owner={comp.owner_role} | "
+        f"due={comp.due.isoformat() if comp.due else 'none'}"
+        for cid, comp in sorted(ctx.store.fold().items())
+        if comp.status == "open"
+    ]
+    existing_block = "\n".join(open_items) if open_items else "None"
     prompt = (
         f"Extract all commitment operations from note {note.note_id} "
         f"(meeting_date={note.meeting_date.isoformat()}).\n\n"
+        f"EXISTING OPEN COMMITMENTS:\n{existing_block}\n\n"
         f"NOTE TEXT:\n{note.text}"
     )
 
     last_err: str | None = None
-    for attempt in range(1, _MAX_RATE_LIMIT_ATTEMPTS + 1):
+    validation_failures = 0
+    for attempt in range(1, _MAX_PROVIDER_ATTEMPTS + 1):
         session_id = make_session_id(
             ledger_name,
             "extract",
@@ -100,7 +130,10 @@ def extract_note(
             )
         except AgentOutputValidationError as exc:
             last_err = f"AgentOutputValidationError: {exc}"
-            if attempt < 2:
+            validation_failures += 1
+            if validation_failures < 2:
+                if bundle.preset != "offline-fake":
+                    time.sleep(2.0)
                 continue
             return ExtractionResult(
                 note_id=note.note_id,
@@ -117,8 +150,8 @@ def extract_note(
             )
         except ProviderError as exc:
             last_err = f"ProviderError: {exc}"
-            if _is_rate_limit_error(exc) and attempt < _MAX_RATE_LIMIT_ATTEMPTS:
-                time.sleep(2.0 ** (attempt - 1))
+            if _is_retryable_provider_error(exc) and attempt < _MAX_PROVIDER_ATTEMPTS:
+                time.sleep(min(15.0, 3.0 * attempt))
                 continue
             return ExtractionResult(
                 note_id=note.note_id,

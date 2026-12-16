@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import tempfile
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from promise_ledger.extract import extract_note
 from promise_ledger.memory_mirror import MemoryMirror, handover_memory
 from promise_ledger.notes import load_notes_from_dir
 from promise_ledger.nudge import draft_nudge
+from promise_ledger.presets import PRESETS
 from promise_ledger.reconcile import reconcile_changeset
 from promise_ledger.report import (
     render_attribution_markdown,
@@ -89,12 +91,14 @@ def _run_ingest(args: argparse.Namespace) -> int:
             model_override=args.model,
         ) as bundle:
             ctx = ToolContext(store=store, notes_by_id=notes_by_id, outbox_dir=outbox_dir)
-            for note in notes:
+            for idx, note in enumerate(notes):
                 if store.has_note_sha(note.sha256):
                     sys.stdout.write(
                         f"[skip] {note.note_id} already ingested ({note.sha256[:8]})\n"
                     )
                     continue
+                if idx > 0 and args.preset != "offline-fake":
+                    time.sleep(4.0)
                 res = extract_note(bundle, note, ctx, ledger_name=args.ledger)
                 now_iso = datetime.now(UTC).isoformat()
                 if res.changeset is None:
@@ -143,7 +147,9 @@ def _run_ingest(args: argparse.Namespace) -> int:
                     plan=plan,
                     run_id=f"run-{note.note_id}-{plan.plan_hash}",
                     provider=args.preset,
-                    model=args.model or "preset-default",
+                    model=str(
+                        meta.get("model") or args.model or PRESETS[args.preset].default_model
+                    ),
                     approved_at=now_iso,
                 )
                 sys.stdout.write(f"[committed] {note.note_id}: {len(written)} events\n")

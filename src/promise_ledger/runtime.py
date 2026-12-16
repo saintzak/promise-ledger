@@ -12,6 +12,7 @@ from openminion import Agent, APIRuntime
 
 from promise_ledger.presets import TURN_TIMEOUT_S, write_preset_config
 
+ALLOWED_READ_ONLY_TOOLS = frozenset({"open_commitments", "note_text"})
 ALLOWED_APPROVAL_TOOLS = frozenset({"write_nudge"})
 
 
@@ -29,13 +30,16 @@ def guarded_approval_callback(
 ) -> Callable[[str, dict[str, Any], str], bool]:
     """Build an OpenMinion approval_callback enforcing strict tool allowlisting.
 
-    Any tool outside ALLOWED_APPROVAL_TOOLS is unconditionally denied regardless
-    of OpenMinion's own risk classification.
+    Read-only ledger lookups (open_commitments, note_text) are permitted
+    while any tool outside ALLOWED_APPROVAL_TOOLS and ALLOWED_READ_ONLY_TOOLS
+    is unconditionally denied regardless of OpenMinion's own risk classification.
     """
 
     def _callback(tool_name: str, args: dict[str, Any], approval_id: str) -> bool:
         allowed = False
-        if tool_name in ALLOWED_APPROVAL_TOOLS:
+        if tool_name in ALLOWED_READ_ONLY_TOOLS:
+            allowed = True
+        elif tool_name in ALLOWED_APPROVAL_TOOLS:
             if prompt_fn is not None:
                 allowed = bool(prompt_fn(tool_name, args, approval_id))
             else:
@@ -72,6 +76,7 @@ class RuntimeBundle:
         instructions: str,
         session_id: str,
         tools: list[Any] | None = None,
+        forced_tools: list[str] | None = None,
         output_type: type[Any] | None = None,
         agent_id: str = "ledger",
     ) -> Agent[Any]:
@@ -81,6 +86,7 @@ class RuntimeBundle:
             runtime=self.runtime,
             agent_id=agent_id,
             tools=tools if tools is not None else [],
+            forced_tools=forced_tools,
             session_id=session_id,
         )
 

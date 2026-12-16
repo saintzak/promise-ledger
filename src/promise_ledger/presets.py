@@ -36,7 +36,7 @@ PRESETS: dict[str, PresetSpec] = {
     "gemini": PresetSpec(
         name="gemini",
         provider="openai",
-        default_model="gemini-2.5-flash",
+        default_model="gemini-3.5-flash-lite",
         api_key_env="GEMINI_API_KEY",
         base_url="https://generativelanguage.googleapis.com/v1beta/openai",
     ),
