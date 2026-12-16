@@ -3,6 +3,7 @@
 - **Package / Version:** `openminion==0.1.27` (PyPI) and `dev` HEAD `9240d6d7673e79846eb6714c0e7451fc4306984f`
 - **File:** `src/openminion/modules/llm/providers/cortensor/adapter.py` lines 771–800
 - **Severity:** Medium (false-positive retry storm whenever a valid assistant reply mentions `"not found"`, `"no content"`, or `"s3"` alongside a `urn:blob` field)
+- **Upstream Issue:** https://github.com/openminion/openminion/issues/1210
 - **Proposed Fix Patch:** [`patches/0002-cortensor-pending-check-skip-answer-text.patch`](./patches/0002-cortensor-pending-check-skip-answer-text.patch)
 
 ## Summary

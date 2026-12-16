@@ -3,6 +3,7 @@
 - **Package / Version:** `openminion==0.1.27` (PyPI) and `dev` HEAD `9240d6d7673e79846eb6714c0e7451fc4306984f`
 - **Environment:** Windows 10 Pro (10.0.19045), Python 3.14.7
 - **Severity:** Medium-High (silently redirects unrelated `provider="openai"` agents to Cortensor Portal)
+- **Upstream Issue:** https://github.com/openminion/openminion/issues/1209
 - **Duplicate Check:** Searched `openminion/openminion` issues for `cortensor-portal`, `providers.openai`, and `setup`. Closed `#566` addressed a separate config-mirroring issue.
 
 ## Summary

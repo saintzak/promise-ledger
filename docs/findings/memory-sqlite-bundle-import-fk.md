@@ -3,6 +3,7 @@
 - **Package / Version:** `openminion==0.1.27` (PyPI) and `dev` HEAD `9240d6d7673e79846eb6714c0e7451fc4306984f`
 - **Environment:** Windows 10 Pro (10.0.19045), Python 3.14.7, SQLite (bundled)
 - **Severity:** High (breaks cross-runtime memory handover whenever any record has been superseded)
+- **Upstream Issue:** https://github.com/openminion/openminion/issues/1208
 - **Duplicate Check:** Searched `openminion/openminion` issues for `FOREIGN KEY`, `import_bundle_snapshot`, and `supersede_by_contradiction`. Issue `#1138` tested `InMemoryMemoryStore` and did not encounter SQLite foreign key enforcement.
 - **Proposed Fix Patch:** [`patches/0001-memory-import-two-pass-supersession-links.patch`](./patches/0001-memory-import-two-pass-supersession-links.patch)
 

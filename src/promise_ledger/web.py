@@ -43,7 +43,7 @@ _FINDINGS_CATALOG: list[dict[str, str]] = [
     {
         "id": "FK-IMPORT",
         "title": "SQLite MemoryService.import_bundle_snapshot FK crash on superseded records",
-        "status": "Verified (0.1.27 + dev 9240d6d)",
+        "status": "Filed openminion#1208 (0.1.27 + dev)",
         "test": "test_upstream_sqlite_bundle_import_with_superseded_records_succeeds",
         "patch": "0001-memory-import-two-pass-supersession-links.patch",
         "doc": "docs/findings/memory-sqlite-bundle-import-fk.md",
@@ -51,7 +51,7 @@ _FINDINGS_CATALOG: list[dict[str, str]] = [
     {
         "id": "F8-PORTAL",
         "title": "openminion setup --provider cortensor-portal overwrites global providers.openai",
-        "status": "Verified (0.1.27 + dev 9240d6d)",
+        "status": "Filed openminion#1209 (0.1.27 + dev)",
         "test": "test_upstream_f8_setup_cortensor_portal_preserves_global_providers_openai",
         "patch": "Scoped workaround in presets.py (model_connections overrides)",
         "doc": "docs/findings/setup-cortensor-portal-overwrites-providers-openai.md",
@@ -59,7 +59,7 @@ _FINDINGS_CATALOG: list[dict[str, str]] = [
     {
         "id": "B-F2-SNIFF",
         "title": "CortensorProvider._looks_like_offchain_result_pending scans answer text",
-        "status": "Verified (0.1.27 + dev 9240d6d)",
+        "status": "Filed openminion#1210 (0.1.27 + dev)",
         "test": "test_upstream_bf2_not_found_in_answer_text_is_not_pending",
         "patch": "0002-cortensor-pending-check-skip-answer-text.patch",
         "doc": "docs/findings/cortensor-pending-detection-scans-answer-text.md",
@@ -67,7 +67,7 @@ _FINDINGS_CATALOG: list[dict[str, str]] = [
     {
         "id": "B-F3-POLL",
         "title": "CortensorProvider._post_with_retries re-POSTs instead of polling offchain result",
-        "status": "Verified (0.1.27 + dev 9240d6d)",
+        "status": "Filed openminion#1211 (0.1.27 + dev)",
         "test": "test_upstream_bf3_post_with_retries_polls_offchain_endpoint",
         "patch": "Proposed in issue report",
         "doc": "docs/findings/cortensor-resubmits-completion-while-pending.md",
@@ -75,7 +75,7 @@ _FINDINGS_CATALOG: list[dict[str, str]] = [
     {
         "id": "TIMEOUT-90S",
         "title": "SDK turn deadline defaults to 90.00s (runtime.chat_turn_timeout_seconds)",
-        "status": "Note for #1148",
+        "status": "Comment on openminion#1148",
         "test": "Verified explicit timeout_seconds in runtime.py",
         "patch": "Mitigated with per-preset TURN_TIMEOUT_S (180s / 900s)",
         "doc": "docs/findings/sdk-turn-deadline-90s-under-portal-preset.md",

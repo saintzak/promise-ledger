@@ -30,7 +30,7 @@ def test_cortensor_router_preset_targets_configured_url() -> None:
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Upstream OpenMinion 0.1.27 bug B-F2: "
+        "Upstream OpenMinion 0.1.27 bug B-F2 (openminion/openminion#1210): "
         "CortensorProvider._looks_like_offchain_result_pending "
         "scans serialized assistant answer text for 'not found' when result_urn is present, "
         "misclassifying a valid answer as pending and re-POSTing. "
@@ -55,7 +55,8 @@ def test_upstream_bf2_not_found_in_answer_text_is_not_pending() -> None:
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Upstream OpenMinion 0.1.27 bug B-F3: CortensorProvider._post_with_retries "
+        "Upstream OpenMinion 0.1.27 bug B-F3 (openminion/openminion#1211): "
+        "CortensorProvider._post_with_retries "
         "re-POSTs the full completion request instead of polling /api/v3/offchain/result "
         "when offchain result is pending or timed out. "
         "See docs/findings/cortensor-resubmits-completion-while-pending.md"

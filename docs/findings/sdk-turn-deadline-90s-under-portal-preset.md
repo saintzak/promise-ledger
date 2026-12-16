@@ -2,6 +2,7 @@
 
 - **Package / Version:** `openminion==0.1.27` (PyPI)
 - **Related Issue / PR:** `#1148` / `#1149`
+- **Upstream Comment:** https://github.com/openminion/openminion/issues/1148#issuecomment-7768663096
 - **Environment:** Windows 10 Pro (10.0.19045), Python 3.14.7
 
 ## Summary

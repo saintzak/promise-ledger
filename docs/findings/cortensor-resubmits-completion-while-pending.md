@@ -3,6 +3,7 @@
 - **Package / Version:** `openminion==0.1.27` (PyPI) and `dev` HEAD `9240d6d7673e79846eb6714c0e7451fc4306984f`
 - **File:** `src/openminion/modules/llm/providers/cortensor/adapter.py` lines 372–418
 - **Related Issue:** `#888` (Portal opt-in resubmission policy)
+- **Upstream Issue:** https://github.com/openminion/openminion/issues/1211
 - **Severity:** Medium (amplifies load and latency on Cortensor Router during slow or off-chain responses)
 
 ## Summary

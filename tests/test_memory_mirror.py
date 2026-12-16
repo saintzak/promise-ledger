@@ -71,9 +71,10 @@ def test_handover_absorbs_upstream_fk_crash_by_rebuilding_from_ledger(
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Upstream OpenMinion 0.1.27 bug: SQLite MemoryService.import_bundle_snapshot "
-        "crashes with IntegrityError (FOREIGN KEY constraint failed) on superseded "
-        "records due to mutual self-FK cycle (superseded_by_id <-> supersedes_id). "
+        "Upstream OpenMinion 0.1.27 bug (openminion/openminion#1208): "
+        "SQLite MemoryService.import_bundle_snapshot crashes with IntegrityError "
+        "(FOREIGN KEY constraint failed) on superseded records due to mutual self-FK "
+        "cycle (superseded_by_id <-> supersedes_id). "
         "See docs/findings/memory-sqlite-bundle-import-fk.md"
     ),
 )

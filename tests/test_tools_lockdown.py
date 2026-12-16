@@ -146,9 +146,10 @@ def test_nudge_deny_leaves_zero_files_in_outbox(spaced_tmp_dir: Path) -> None:
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Upstream OpenMinion 0.1.27 bug F8: `openminion setup --provider cortensor-portal` "
-        "overwrites global providers.openai instead of scoping Portal settings to "
-        "model_connections. See docs/findings/setup-cortensor-portal-overwrites-providers-openai.md"
+        "Upstream OpenMinion 0.1.27 bug F8 (openminion/openminion#1209): "
+        "`openminion setup --provider cortensor-portal` overwrites global providers.openai "
+        "instead of scoping Portal settings to model_connections. "
+        "See docs/findings/setup-cortensor-portal-overwrites-providers-openai.md"
     ),
 )
 def test_upstream_f8_setup_cortensor_portal_preserves_global_providers_openai(
