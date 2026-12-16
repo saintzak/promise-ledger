@@ -34,6 +34,18 @@ Expected output from `promise-ledger demo --as-of 2026-12-16`:
 - `[MOVED] c-05` (`Ship webhook retry guard`): moved `1x` (`2026-12-18 -> 2026-12-21`).
 - `[SILENT] c-02` (`Provision staging TLS rotation`): not mentioned in the last 2 notes (`last seen 2026-W48`).
 
+## Web UI (Optional Visual Workspace)
+
+Launch the zero-dependency editorial workspace backed directly by the SQLite ledger and OpenMinion `0.1.27` runtime (zero Node/npm setup required; works offline and with live `GEMINI_API_KEY`):
+
+```bash
+python -m promise_ledger ui
+# Or with portless:
+portless promise-ledger python -m promise_ledger ui --no-open
+```
+
+The UI exposes three focused views (`Board`, `Handover & Attribution`, and `Corpus & Findings`), Paper/Slate theme switching, side-by-side `CONFLICT` evidence comparison, live `approval_callback` Deny/Approve nudge controls, real FK-crash -> ledger-rebuild handover, and three-layer attribution with an interactive `skip-supersede` fault toggle.
+
 ## Live Run (Free-Tier Provider or Cortensor Portal / Router)
 
 Copy `.env.example` to `.env` (or export one key in your shell):

@@ -1,6 +1,6 @@
 # Demo Script (Target Runtime: 2m 45s)
 
-Keep the terminal font large (16pt+), clear the screen before recording, and run against the synthetic 4-week corpus (`examples/corpus/`).
+Keep the terminal font large (16pt+), clear the screen before recording, and run against the synthetic 4-week corpus (`examples/corpus/`). You can either narrate the CLI directly or walk through the three focal moments in the local Web UI (`python -m promise_ledger ui`) alongside a second pane showing live logs/tests.
 
 ## Focal Moment 1: Grounded Extraction & Deterministic Board (0:00 – 0:55)
 

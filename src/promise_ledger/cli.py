@@ -28,6 +28,7 @@ from promise_ledger.report import (
 from promise_ledger.runtime import open_runtime
 from promise_ledger.store import LedgerStore
 from promise_ledger.tools import ToolContext
+from promise_ledger.web import WebAppContext, run_ui_server
 
 
 def _configure_utf8_stdout() -> None:
@@ -304,6 +305,24 @@ def _run_attribute(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_ui(args: argparse.Namespace) -> int:
+    as_of = date.fromisoformat(args.as_of)
+    corpus_dir = Path(args.corpus) if args.corpus else _default_corpus_dir()
+    ctx = WebAppContext(
+        data_dir=Path(args.data_dir),
+        outbox_dir=Path(args.outbox_dir),
+        corpus_dir=corpus_dir,
+        ledger_name=args.ledger,
+        default_as_of=as_of,
+    )
+    return run_ui_server(
+        ctx,
+        host=args.host,
+        port=args.port,
+        open_browser=not args.no_open,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="promise-ledger",
@@ -386,6 +405,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_attr.add_argument("--json", action="store_true", help="Output JSON")
     p_attr.set_defaults(func=_run_attribute)
+
+    p_ui = sub.add_parser("ui", help="Launch the lightweight local editorial Web UI.")
+    p_ui.add_argument("--host", default="127.0.0.1", help="Bind address (default 127.0.0.1)")
+    p_ui.add_argument("--port", type=int, default=None, help="Port (default PORT env or 8741)")
+    p_ui.add_argument("--as-of", default="2026-12-16", help="Default board ISO date")
+    p_ui.add_argument("--corpus", default=None, help="Path to Markdown notes directory")
+    p_ui.add_argument("--ledger", default="default", help="Ledger name")
+    p_ui.add_argument("--data-dir", default=".pl-data", help="Isolated data root")
+    p_ui.add_argument("--outbox-dir", default="outbox", help="Outbox directory")
+    p_ui.add_argument("--no-open", action="store_true", help="Do not open browser automatically")
+    p_ui.set_defaults(func=_run_ui)
 
     return parser
 
