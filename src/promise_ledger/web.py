@@ -663,6 +663,12 @@ def create_server(
                     self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html)
                     return
 
+                if path == "/favicon.ico":
+                    self.send_response(HTTPStatus.NO_CONTENT)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+
                 if path.startswith("/static/"):
                     asset_name = path.removeprefix("/static/")
                     ctype = _STATIC_TYPES.get(asset_name)

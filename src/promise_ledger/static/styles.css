@@ -228,6 +228,8 @@ button:focus-visible {
 /* BUTTONS */
 .btn {
   appearance: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: 1px solid var(--border-strong);
   border-radius: 5px;
   padding: 7px 14px;
@@ -565,6 +567,12 @@ button:focus-visible {
   gap: 8px;
 }
 
+.ledger-list {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
 .trace-row,
 .ledger-row,
 .finding-row {
@@ -731,6 +739,15 @@ button:focus-visible {
   text-align: left;
   padding: 9px 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.data-table td.mono {
+  white-space: nowrap;
+}
+
+.data-table td:nth-child(3) {
+  white-space: normal;
+  min-width: 112px;
 }
 
 .data-table th {
